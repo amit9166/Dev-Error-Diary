@@ -30,8 +30,12 @@ async function request(path, options) {
   return data;
 }
 
-export function getErrorEntries() {
-  return request("/api/errors");
+export function getErrorEntries({ search = "", tag = "" } = {}) {
+  const params = new URLSearchParams();
+  if (search.trim()) params.set("search", search.trim());
+  if (tag.trim()) params.set("tag", tag.trim());
+  const query = params.toString();
+  return request(`/api/errors${query ? `?${query}` : ""}`);
 }
 
 export function getErrorEntry(id) {
@@ -43,5 +47,25 @@ export function createErrorEntry(entry) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(entry),
+  });
+}
+
+export function updateErrorEntry(id, entry) {
+  return request(`/api/errors/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(entry),
+  });
+}
+
+export function deleteErrorEntry(id) {
+  return request(`/api/errors/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+}
+
+export function incrementSeenCount(id) {
+  return request(`/api/errors/${encodeURIComponent(id)}/seen`, {
+    method: "PATCH",
   });
 }

@@ -46,6 +46,7 @@ function App() {
       <Route element={<Layout />}>
         <Route index element={<ErrorListPage />} />
         <Route path="errors/new" element={<AddErrorPage />} />
+        <Route path="errors/:id/edit" element={<AddErrorPage />} />
         <Route path="errors/:id" element={<ErrorDetailPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

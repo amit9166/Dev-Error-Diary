@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { getErrorEntry } from "../api.js";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { deleteErrorEntry, getErrorEntry, incrementSeenCount } from "../api.js";
 
 function formatDate(value) {
   if (!value) return "";
@@ -12,9 +12,15 @@ function formatDate(value) {
 
 function ErrorDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [entry, setEntry] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [seenLoading, setSeenLoading] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const seenLock = useRef(false);
+  const deleteLock = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -38,6 +44,44 @@ function ErrorDetailPage() {
       active = false;
     };
   }, [id]);
+
+  async function handleSeenAgain() {
+    if (seenLock.current) return;
+    seenLock.current = true;
+    setSeenLoading(true);
+    setActionError("");
+    try {
+      const updated = await incrementSeenCount(id);
+      setEntry(updated);
+    } catch (requestError) {
+      setActionError(
+        requestError.isNetworkError ? "Unable to reach the API" : requestError.message,
+      );
+    } finally {
+      seenLock.current = false;
+      setSeenLoading(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (deleteLock.current || !window.confirm("Delete this error entry? This cannot be undone.")) {
+      return;
+    }
+
+    deleteLock.current = true;
+    setDeleteLoading(true);
+    setActionError("");
+    try {
+      await deleteErrorEntry(id);
+      navigate("/");
+    } catch (requestError) {
+      setActionError(
+        requestError.isNetworkError ? "Unable to reach the API" : requestError.message,
+      );
+      deleteLock.current = false;
+      setDeleteLoading(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -88,6 +132,39 @@ function ErrorDetailPage() {
             {formatDate(entry.createdAt)}
           </time>
         </header>
+
+        <div className="detail-actions">
+          <div className="seen-count" aria-live="polite">
+            Seen <strong>{entry.seenCount ?? 1}</strong>{" "}
+            {(entry.seenCount ?? 1) === 1 ? "time" : "times"}
+          </div>
+          <div className="detail-action-buttons">
+            <Link className="button button-secondary" to={`/errors/${id}/edit`}>
+              Edit
+            </Link>
+            <button
+              className="button button-danger-outline"
+              type="button"
+              onClick={handleDelete}
+              disabled={deleteLoading}
+            >
+              {deleteLoading ? "Deleting..." : "Delete"}
+            </button>
+            <button
+              className="button button-primary"
+              type="button"
+              onClick={handleSeenAgain}
+              disabled={seenLoading}
+            >
+              {seenLoading ? "Updating..." : "Seen again"}
+            </button>
+          </div>
+        </div>
+        {actionError && (
+          <p className="form-error action-error" role="alert">
+            {actionError}
+          </p>
+        )}
 
         <section className="detail-section">
           <h2>Error message</h2>
