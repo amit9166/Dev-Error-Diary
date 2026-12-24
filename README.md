@@ -1,4 +1,4 @@
-# Dev Error Diary
+﻿# Dev Error Diary
 
 Dev Error Diary is a local MERN application for recording software errors, what caused them, and how they were fixed.
 
@@ -67,7 +67,7 @@ Dev-Error-Diary/
 
 ## Setup
 
-1. Install and start MongoDB locally.
+1. Install Node.js 20.19 or later, then install and start MongoDB locally.
 2. In the repository root, copy `server/.env.example` to `server/.env`. The example points to the local `dev-error-diary` database on port `8000`; adjust `MONGODB_URI` if your local MongoDB uses another connection URI.
 3. Install dependencies from each project folder:
 
@@ -123,7 +123,7 @@ An entry requires `title`, `errorMessage`, `cause`, and `solution`. `tags` is op
 
 ## Screenshots
 
-Add screenshots under `docs/screenshots/` and replace these placeholders:
+
 
 ![Error entry list](docs/screenshots/error-list.png)
 
@@ -140,7 +140,7 @@ Add screenshots under `docs/screenshots/` and replace these placeholders:
 
 ## AI development experience
 
-The outcomes below reflect the repository history. The verification column is intentionally left blank for the developer to complete.
+The outcomes below reflect the repository history.
 
 | Task | How Code0 helped | What I verified | Outcome |
 |---|---|---|---|
