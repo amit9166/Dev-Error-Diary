@@ -150,4 +150,3 @@ The outcomes below reflect the repository history.
 | Entry management | Added edit, delete, seen count and filters. | Tried them in the browser. | All actions working. |
 | Tests and review fixes | Added API tests and fixed review issues. | Ran npm test (12 passed) and the client build. | Tests and build pass. |
 
-I also used Claude to plan the steps, write prompts, check results and debug setup issues. For example, after upgrading Mongoose, the Jest tests timed out. Claude helped find the cause, and adding --experimental-vm-modules fixed it.
