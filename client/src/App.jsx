@@ -1,67 +1,55 @@
-import { useEffect, useState } from "react";
+import { Link, NavLink, Outlet, Route, Routes } from "react-router-dom";
+import AddErrorPage from "./pages/AddErrorPage.jsx";
+import ErrorDetailPage from "./pages/ErrorDetailPage.jsx";
+import ErrorListPage from "./pages/ErrorListPage.jsx";
+
+function Layout() {
+  return (
+    <div className="app-shell">
+      <header className="site-header">
+        <Link className="brand" to="/" aria-label="Dev Error Diary home">
+          <span className="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+          <span>Dev Error Diary</span>
+        </Link>
+        <nav className="main-nav" aria-label="Main navigation">
+          <NavLink to="/" end>
+            Entries
+          </NavLink>
+          <NavLink className="nav-add" to="/errors/new">
+            <span aria-hidden="true">+</span> New entry
+          </NavLink>
+        </nav>
+      </header>
+      <main className="main-content">
+        <Outlet />
+      </main>
+      <footer className="site-footer">Keep the fix. Remember the lesson.</footer>
+    </div>
+  );
+}
+
+function NotFoundPage() {
+  return (
+    <section className="state-card">
+      <p className="eyebrow">Page not found</p>
+      <h1>This page doesn't exist.</h1>
+      <Link className="button button-primary" to="/">
+        Back to entries
+      </Link>
+    </section>
+  );
+}
 
 function App() {
-  const [health, setHealth] = useState(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    async function fetchHealth() {
-      let response;
-
-      try {
-        response = await fetch("/api/health");
-      } catch {
-        setError("Unable to reach the API");
-        return;
-      }
-
-      let data;
-      try {
-        data = await response.json();
-      } catch {
-        setError("Unable to reach the API");
-        return;
-      }
-
-      if (!response.ok) {
-        setError(data.message || `Health check failed (${response.status})`);
-        return;
-      }
-
-      setHealth(data);
-    }
-
-    fetchHealth();
-  }, []);
-
   return (
-    <main className="page">
-      <section className="health-card" aria-labelledby="page-title">
-        <p className="eyebrow">Developer toolkit</p>
-        <h1 id="page-title">Dev Error Diary</h1>
-        <p className="intro">A home for the errors you solve and what you learn from them.</p>
-
-        <div className="status-panel" aria-live="polite">
-          <h2>Service health</h2>
-          {error ? (
-            <p className="message error">{error}</p>
-          ) : health ? (
-            <dl className="status-list">
-              <div>
-                <dt>API</dt>
-                <dd>{health.api}</dd>
-              </div>
-              <div>
-                <dt>Database</dt>
-                <dd>{health.database}</dd>
-              </div>
-            </dl>
-          ) : (
-            <p className="message">Checking API and database...</p>
-          )}
-        </div>
-      </section>
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<ErrorListPage />} />
+        <Route path="errors/new" element={<AddErrorPage />} />
+        <Route path="errors/:id" element={<ErrorDetailPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   );
 }
 
