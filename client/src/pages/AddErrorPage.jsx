@@ -30,6 +30,12 @@ function AddErrorPage() {
   const submitLock = useRef(false);
 
   useEffect(() => {
+    setForm(initialForm);
+    setErrors({});
+    setSubmitError("");
+    setLoadError("");
+    setLoadingEntry(editing);
+
     if (!editing) return undefined;
     let active = true;
 

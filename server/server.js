@@ -7,7 +7,7 @@ const port = process.env.PORT || 8000;
 async function startServer() {
   try {
     await connectDB();
-    app.listen(port, () => {
+    app.listen(port, "127.0.0.1", () => {
       console.log(`Server listening on port ${port}`);
     });
   } catch (error) {

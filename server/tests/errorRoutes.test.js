@@ -12,18 +12,29 @@ function getDatabaseName(uri) {
   return decodeURIComponent(parsedUri.pathname.replace(/^\/+/, ""));
 }
 
-function assertTestDatabase() {
-  const databaseName = mongoose.connection.db?.databaseName;
-  if (!databaseName || !databaseName.endsWith("_test")) {
+function assertTestUri(uri) {
+  const parsedUri = new URL(uri);
+  const hostname = parsedUri.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  const isLoopback = hostname === "127.0.0.1" || hostname === "localhost" || hostname === "::1";
+  const databaseName = getDatabaseName(uri);
+
+  if (!isLoopback || databaseName !== "dev_error_diary_test") {
     throw new Error(
-      `Refusing test cleanup: connected database "${databaseName || "unknown"}" does not end in _test`,
+      "Tests require a loopback MongoDB host and the dev_error_diary_test database",
     );
   }
 }
 
-if (!getDatabaseName(testUri).endsWith("_test")) {
-  throw new Error("MONGODB_TEST_URI database name must end in _test");
+function assertTestDatabase() {
+  const databaseName = mongoose.connection.db?.databaseName;
+  if (databaseName !== "dev_error_diary_test") {
+    throw new Error(
+      `Refusing test cleanup: connected database "${databaseName || "unknown"}" is not dev_error_diary_test`,
+    );
+  }
 }
+
+assertTestUri(testUri);
 
 const validEntry = {
   title: "Mongo connection timeout",
@@ -56,7 +67,9 @@ describe("error entry API", () => {
   });
 
   test("creates an entry and applies schema defaults", async () => {
-    const response = await request(app).post("/api/errors").send(validEntry);
+    const response = await request(app)
+      .post("/api/errors")
+      .send({ ...validEntry, seenCount: 45 });
 
     expect(response.status).toBe(201);
     expect(response.body.title).toBe(validEntry.title);
@@ -94,6 +107,17 @@ describe("error entry API", () => {
     expect(searchResponse.body[0].title).toBe("Mongo connection timeout");
   });
 
+  test("treats regex metacharacters in search as literal text", async () => {
+    await ErrorEntry.create({ ...validEntry, title: "Literal .* token" });
+    await ErrorEntry.create({ ...validEntry, title: "Literal wildcard token" });
+
+    const response = await request(app).get("/api/errors?search=.*");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toHaveLength(1);
+    expect(response.body[0].title).toBe("Literal .* token");
+  });
+
   test("filters entries by exact tag", async () => {
     await ErrorEntry.create(validEntry);
     await ErrorEntry.create({ ...validEntry, title: "React issue", tags: ["react"] });
@@ -122,11 +146,12 @@ describe("error entry API", () => {
     const entry = await ErrorEntry.create(validEntry);
     const response = await request(app)
       .put(`/api/errors/${entry.id}`)
-      .send({ title: "Updated timeout" });
+      .send({ title: "Updated timeout", seenCount: 90 });
 
     expect(response.status).toBe(200);
     expect(response.body.title).toBe("Updated timeout");
     expect(response.body.errorMessage).toBe(validEntry.errorMessage);
+    expect(response.body.seenCount).toBe(1);
   });
 
   test("rejects a whitespace-only required field on update", async () => {

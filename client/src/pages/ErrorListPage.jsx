@@ -20,7 +20,12 @@ function ErrorListPage() {
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      setQuery({ search: search.trim(), tag: tag.trim() });
+      const nextQuery = { search: search.trim(), tag: tag.trim() };
+      setQuery((current) =>
+        current.search === nextQuery.search && current.tag === nextQuery.tag
+          ? current
+          : nextQuery,
+      );
     }, 250);
 
     return () => {
