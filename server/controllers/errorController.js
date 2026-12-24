@@ -83,7 +83,7 @@ async function updateErrorEntry(req, res) {
   validateNonBlankFields(fields);
 
   const errorEntry = await ErrorEntry.findByIdAndUpdate(req.params.id, fields, {
-    new: true,
+    returnDocument: "after",
     runValidators: true,
   });
 
@@ -110,7 +110,7 @@ async function incrementSeenCount(req, res) {
   const errorEntry = await ErrorEntry.findByIdAndUpdate(
     req.params.id,
     { $inc: { seenCount: 1 } },
-    { new: true },
+    { returnDocument: "after" },
   );
 
   if (!errorEntry) {
