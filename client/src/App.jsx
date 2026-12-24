@@ -6,18 +6,29 @@ function App() {
 
   useEffect(() => {
     async function fetchHealth() {
+      let response;
+
       try {
-        const response = await fetch("/api/health");
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.message || `Health check failed (${response.status})`);
-        }
-
-        setHealth(data);
-      } catch (requestError) {
-        setError(requestError.message || "Unable to reach the API");
+        response = await fetch("/api/health");
+      } catch {
+        setError("Unable to reach the API");
+        return;
       }
+
+      let data;
+      try {
+        data = await response.json();
+      } catch {
+        setError("Unable to reach the API");
+        return;
+      }
+
+      if (!response.ok) {
+        setError(data.message || `Health check failed (${response.status})`);
+        return;
+      }
+
+      setHealth(data);
     }
 
     fetchHealth();
